@@ -4,6 +4,7 @@ import { createInterface } from "node:readline";
 import CharBucket from "./charBucket";
 
 export default class Markov {
+  #FILE = "data/shakespeare.txt";
   charBucket;
 
   constructor() {
@@ -81,7 +82,7 @@ export default class Markov {
   async #processLineByLine() {
     console.log("Processing file....");
     try {
-      const fileReadStream = createReadStream("data/short-shakespeare.txt");
+      const fileReadStream = createReadStream(this.#FILE);
       const readline = createInterface(fileReadStream);
 
       readline.on("line", this.#processLine(this.charBucket));
