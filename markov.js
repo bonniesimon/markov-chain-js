@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import CharBucket from "./charBucket";
@@ -26,10 +26,10 @@ export default class Markov {
       const jsonData = await readFile(this.#JSON_CACHE, "utf-8");
       const data = JSON.parse(jsonData);
       this.charBucket.loadData(data);
-      console.log("Loaded from cache: data/shakespeare.json");
+      console.info("Loaded from cache: data/shakespeare.json");
       return true;
     } catch (e) {
-      console.log("Cache not found, processing text file...");
+      console.error("Cache not found, processing text file...");
       return false;
     }
   }
@@ -66,7 +66,7 @@ export default class Markov {
     const entries = Object.entries(hashOfCurrent);
     const sortedEntriesByFreq = entries.toSorted((a, b) => b[1] - a[1]);
 
-    const maxIndex = Math.min(3, sortedEntriesByFreq.length);
+    const maxIndex = Math.min(10, sortedEntriesByFreq.length);
     const randomNumber = this.#getRandomInt(0, maxIndex);
 
     return sortedEntriesByFreq[randomNumber][0];
@@ -99,7 +99,7 @@ export default class Markov {
   }
 
   async #processLineByLine() {
-    console.log("Processing file....");
+    console.info("Processing file....");
     try {
       const fileReadStream = createReadStream(this.#FILE);
       const readline = createInterface(fileReadStream);
@@ -107,10 +107,15 @@ export default class Markov {
       readline.on("line", this.#processLine(this.charBucket));
 
       await once(readline, "close");
+
+      const charBucketData = this.charBucket.getData();
+      const jsonData = JSON.stringify(charBucketData, null, 2);
+      console.info("writing cache file");
+      await writeFile("data/shakespeare.json", jsonData, "utf-8");
     } catch (e) {
       console.error(e);
     } finally {
-      console.log("Processing complete!");
+      console.info("Processing complete!");
     }
   }
 }

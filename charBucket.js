@@ -28,6 +28,10 @@ export default class CharBucket {
     console.log(this.#storage);
   }
 
+  getData() {
+    return this.#storage;
+  }
+
   loadData(data) {
     this.#storage = data;
   }
