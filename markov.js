@@ -1,23 +1,23 @@
 import { createReadStream } from "node:fs";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import LetterHash from "./letterHash";
+import CharBucket from "./charBucket";
 
 export default class Markov {
-  #letter_hash;
+  charBucket;
 
   constructor() {
-    this.#letter_hash = new LetterHash();
+    this.charBucket = new CharBucket();
   }
 
   async load() {
-    await this.#processLineByLine(this.#letter_hash);
+    await this.#processLineByLine(this.charBucket);
   }
 
   debug(char) {
-    if (char) return this.#letter_hash.get(char);
+    if (char) return this.charBucket.get(char);
 
-    this.#letter_hash.print();
+    this.charBucket.print();
   }
 
   async run(step = 100) {
@@ -32,7 +32,7 @@ export default class Markov {
   }
 
   #findNextChar(current) {
-    const hashOfCurrent = this.#letter_hash.get(current);
+    const hashOfCurrent = this.charBucket.get(current);
 
     if (hashOfCurrent === null) return null;
 
@@ -57,16 +57,16 @@ export default class Markov {
   #processLine() {
     return (line) => {
       line.split("").forEach((char, i) => {
-        if (this.#letter_hash.isEmpty()) {
-          this.#letter_hash.insert("START", char);
+        if (this.charBucket.isEmpty()) {
+          this.charBucket.insert("START", char);
         }
 
         if (i + 1 >= line.length) {
-          this.#letter_hash.insert(char, "END");
+          this.charBucket.insert(char, "END");
           return;
         }
 
-        this.#letter_hash.insert(char, line[i + 1]);
+        this.charBucket.insert(char, line[i + 1]);
       });
     };
   }
@@ -77,7 +77,7 @@ export default class Markov {
       const fileReadStream = createReadStream("data/short-shakespeare.txt");
       const readline = createInterface(fileReadStream);
 
-      readline.on("line", this.#processLine(this.#letter_hash));
+      readline.on("line", this.#processLine(this.charBucket));
 
       await once(readline, "close");
     } catch (e) {

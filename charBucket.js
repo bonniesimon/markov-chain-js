@@ -1,6 +1,6 @@
 // - :START
 // ; :END
-export default class LetterHash {
+export default class CharBucket {
   #storage = {};
 
   isEmpty() {
