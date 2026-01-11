@@ -1,10 +1,12 @@
 import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import CharBucket from "./charBucket";
 
 export default class Markov {
   #FILE = "data/shakespeare.txt";
+  #JSON_CACHE = "data/shakespeare.json";
   charBucket;
 
   constructor() {
@@ -12,7 +14,24 @@ export default class Markov {
   }
 
   async load() {
-    await this.#processLineByLine(this.charBucket);
+    const cacheExists = await this.#isCachePresent();
+
+    if (!cacheExists) {
+      await this.#processLineByLine(this.charBucket);
+    }
+  }
+
+  async #isCachePresent() {
+    try {
+      const jsonData = await readFile(this.#JSON_CACHE, "utf-8");
+      const data = JSON.parse(jsonData);
+      this.charBucket.loadData(data);
+      console.log("Loaded from cache: data/shakespeare.json");
+      return true;
+    } catch (e) {
+      console.log("Cache not found, processing text file...");
+      return false;
+    }
   }
 
   debug(char) {

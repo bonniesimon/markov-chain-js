@@ -27,4 +27,8 @@ export default class CharBucket {
   print() {
     console.log(this.#storage);
   }
+
+  loadData(data) {
+    this.#storage = data;
+  }
 }
