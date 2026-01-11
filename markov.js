@@ -22,11 +22,11 @@ export default class Markov {
     return (line) => {
       line.split("").forEach((char, i) => {
         if (this.#letter_hash.isEmpty()) {
-          this.#letter_hash.insert("-", char);
+          this.#letter_hash.insert("START", char);
         }
 
         if (i + 1 >= line.length) {
-          this.#letter_hash.insert(char, ";");
+          this.#letter_hash.insert(char, "END");
           return;
         }
 
