@@ -1,0 +1,26 @@
+// - :START
+// ; :END
+export default class LetterHash {
+  #storage = {};
+
+  isEmpty() {
+    return Object.keys(this.#storage).length === 0;
+  }
+
+  insert(current, next) {
+    if (this.#storage[current] === undefined) {
+      this.#storage[current] = { [next]: 1 };
+      return true;
+    }
+
+    if (this.#storage[current][next] === undefined) {
+      this.#storage[current][next] = 1;
+    } else {
+      this.#storage[current][next] = this.#storage[current][next] + 1;
+    }
+  }
+
+  print() {
+    console.log(this.#storage);
+  }
+}
