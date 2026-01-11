@@ -7,6 +7,10 @@ export default class LetterHash {
     return Object.keys(this.#storage).length === 0;
   }
 
+  get(char) {
+    return this.#storage[char] ?? null;
+  }
+
   insert(current, next) {
     if (this.#storage[current] === undefined) {
       this.#storage[current] = { [next]: 1 };

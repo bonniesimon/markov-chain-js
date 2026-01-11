@@ -14,8 +14,44 @@ export default class Markov {
     await this.#processLineByLine(this.#letter_hash);
   }
 
-  debug() {
+  debug(char) {
+    if (char) return this.#letter_hash.get(char);
+
     this.#letter_hash.print();
+  }
+
+  async run(step = 100) {
+    let current = "START";
+
+    for (let i = 0; i < step; i++) {
+      if (current == "END") return;
+
+      current = this.#findNextChar(current);
+      await Bun.write(Bun.stdout, current);
+    }
+  }
+
+  #findNextChar(current) {
+    const hashOfCurrent = this.#letter_hash.get(current);
+
+    if (hashOfCurrent === null) return null;
+
+    const entries = Object.entries(hashOfCurrent);
+    const sortedEntriesByFreq = entries.toSorted((a, b) => a[0] - b[0]);
+
+    const maxIndex = Math.min(3, sortedEntriesByFreq.length);
+    const randomNumber = this.#getRandomInt(0, maxIndex);
+
+    return sortedEntriesByFreq[randomNumber][0];
+  }
+
+  // maximum is exclusive
+  // minimum is inclusive
+  #getRandomInt(min, max) {
+    const minCeiled = Math.ceil(min);
+    const maxFloored = Math.floor(max);
+
+    return Math.floor(Math.random() * (maxFloored - minCeiled) + minCeiled);
   }
 
   #processLine() {
