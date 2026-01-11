@@ -27,8 +27,15 @@ export default class Markov {
       if (current == "END") return;
 
       current = this.#findNextChar(current);
+      await this.#sleep();
       await Bun.write(Bun.stdout, current);
     }
+  }
+
+  #sleep() {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve(), 50);
+    });
   }
 
   #findNextChar(current) {
