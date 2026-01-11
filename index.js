@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 
@@ -43,15 +44,30 @@ const processLine = (letter_hash) => (line) => {
   });
 };
 
-const main = () => {
-  const fileReadStream = createReadStream("data/shakespeare.txt");
-  const readline = createInterface(fileReadStream);
+const processLineByLine = async (letter_hash) => {
+  console.log("Processing file....");
+  try {
+    const fileReadStream = createReadStream("data/short-shakespeare.txt");
+    const readline = createInterface(fileReadStream);
 
+    readline.on("line", processLine(letter_hash));
+
+    await once(readline, "close");
+  } catch (e) {
+    console.error(e);
+  } finally {
+    console.log("Processing complete!");
+  }
+};
+
+const runMarkovSimulation = async () => {
   const letter_hash = new LetterHash();
+  await processLineByLine(letter_hash);
+  letter_hash.print();
+};
 
-  readline
-    .on("line", processLine(letter_hash))
-    .on("close", () => letter_hash.print());
+const main = () => {
+  runMarkovSimulation();
 };
 
 main();
