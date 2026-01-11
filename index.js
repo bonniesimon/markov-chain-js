@@ -1,4 +1,5 @@
-// implement the method that takes in a line and then starts to construct the hash
+import { createReadStream } from "node:fs";
+import { createInterface } from "node:readline";
 
 // - :START
 // ; :END
@@ -27,7 +28,7 @@ class LetterHash {
   }
 }
 
-const processLine = (line, letter_hash) => {
+const processLine = (letter_hash) => (line) => {
   line.split("").forEach((char, i) => {
     if (letter_hash.isEmpty()) {
       letter_hash.insert("-", char);
@@ -43,13 +44,14 @@ const processLine = (line, letter_hash) => {
 };
 
 const main = () => {
+  const fileReadStream = createReadStream("data/shakespeare.txt");
+  const readline = createInterface(fileReadStream);
+
   const letter_hash = new LetterHash();
-  const line =
-    "How do I display the content of a JavaScript object in a string format like when we alert a variable?";
 
-  processLine(line, letter_hash);
-
-  letter_hash.print();
+  readline
+    .on("line", processLine(letter_hash))
+    .on("close", () => letter_hash.print());
 };
 
 main();
