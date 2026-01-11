@@ -1,3 +1,6 @@
+import { createReadStream } from "node:fs";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
 import LetterHash from "./letterHash";
 
 export default class Markov {
