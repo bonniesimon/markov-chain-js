@@ -21,19 +21,6 @@ export default class Markov {
     }
   }
 
-  async #isCachePresent() {
-    try {
-      const jsonData = await readFile(this.#JSON_CACHE, "utf-8");
-      const data = JSON.parse(jsonData);
-      this.charBucket.loadData(data);
-      console.info("Loaded from cache: data/shakespeare.json");
-      return true;
-    } catch (e) {
-      console.error("Cache not found, processing text file...");
-      return false;
-    }
-  }
-
   debug(char) {
     if (char) return this.charBucket.get(char);
 
@@ -56,6 +43,19 @@ export default class Markov {
     return new Promise((resolve) => {
       setTimeout(() => resolve(), 50);
     });
+  }
+
+  async #isCachePresent() {
+    try {
+      const jsonData = await readFile(this.#JSON_CACHE, "utf-8");
+      const data = JSON.parse(jsonData);
+      this.charBucket.loadData(data);
+      console.info("Loaded from cache: data/shakespeare.json");
+      return true;
+    } catch (e) {
+      console.error("Cache not found, processing text file...");
+      return false;
+    }
   }
 
   #findNextChar(current) {
