@@ -37,7 +37,7 @@ export default class Markov {
     if (hashOfCurrent === null) return null;
 
     const entries = Object.entries(hashOfCurrent);
-    const sortedEntriesByFreq = entries.toSorted((a, b) => a[0] - b[0]);
+    const sortedEntriesByFreq = entries.toSorted((a, b) => b[1] - a[1]);
 
     const maxIndex = Math.min(3, sortedEntriesByFreq.length);
     const randomNumber = this.#getRandomInt(0, maxIndex);
