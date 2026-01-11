@@ -21,14 +21,8 @@ export default class Markov {
     }
   }
 
-  debug(char) {
-    if (char) return this.charBucket.get(char);
-
-    this.charBucket.print();
-  }
-
   async run(step = 100) {
-    let current = "START";
+    let current = this.#getRandomInt(0, Object.keys(this.charBucket).length);
 
     for (let i = 0; i < step; i++) {
       if (current == "END") return;
@@ -37,6 +31,12 @@ export default class Markov {
       await this.#sleep();
       await Bun.write(Bun.stdout, current);
     }
+  }
+
+  debug(char) {
+    if (char) return this.charBucket.get(char);
+
+    this.charBucket.print();
   }
 
   #sleep() {
@@ -64,12 +64,21 @@ export default class Markov {
     if (hashOfCurrent === null) return null;
 
     const entries = Object.entries(hashOfCurrent);
-    const sortedEntriesByFreq = entries.toSorted((a, b) => b[1] - a[1]);
+    const total = this.#getTotal(entries);
+    const randomNumber = this.#getRandomInt(0, total);
 
-    const maxIndex = Math.min(10, sortedEntriesByFreq.length);
-    const randomNumber = this.#getRandomInt(0, maxIndex);
+    for (let running = 0, i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      running = running + entry[1];
 
-    return sortedEntriesByFreq[randomNumber][0];
+      if (randomNumber < running) {
+        return entry[0];
+      }
+    }
+  }
+
+  #getTotal(bucket) {
+    return bucket.reduce((total, current) => current[1] + total, 0);
   }
 
   // maximum is exclusive
