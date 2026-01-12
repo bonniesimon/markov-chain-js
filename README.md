@@ -2,12 +2,6 @@
 
 A character-level Markov chain text generator trained on Shakespeare's complete works. Uses probabilistic selection based on weighted character transitions to generate Shakespeare-style text.
 
-**Key Features:**
-- Trained on 5.5 MB of text (124,457 lines)
-- Probabilistic generation with frequency-weighted character selection
-- Efficient caching (5.5 MB → 32 KB JSON model)
-- Zero external dependencies, built for Bun.js
-
 ## Quick Start
 
 ```javascript
@@ -77,11 +71,6 @@ stateDiagram-v2
 }
 ```
 
-**Performance Optimizations:**
-- **Streaming I/O**: Line-by-line processing prevents memory overflow on large files
-- **Caching**: JSON serialization reduces subsequent loads from 5.5 MB to 32 KB
-- **Probabilistic Selection**: O(n) frequency sum, constant-time random selection
-
 **Data Structure:**
 ```javascript
 {
@@ -118,16 +107,6 @@ markov.run(500);
 console.log(markov.debug('T'));
 // Output: { h: 8234, r: 1523, o: 2341, ... }
 ```
-
-## Project Stats
-
-| Metric | Value |
-|--------|-------|
-| Source text | 5.5 MB (124,457 lines) |
-| Model size | ~32 KB JSON (98% compression) |
-| Character set | ~150+ (letters, punctuation, whitespace) |
-| Dependencies | 0 (Node.js built-ins only) |
-| Runtime | Bun.js (ES6+ modules) |
 
 ## Algorithm Deep Dive
 
@@ -166,16 +145,7 @@ Simpler than word-level Markov chains, demonstrates core probability concepts, h
 **Why probabilistic selection?**
 Recent evolution (see commit `68b5a9c`) from popularity-based selection. Reflects actual source distribution—if "e" follows "th" 450 times vs "a" 150 times, "e" should appear 3× more often in generated text.
 
-**Why JSON caching?**
-Fast serialization/deserialization, human-readable for debugging, dramatically reduces load time (32 KB vs 5.5 MB source).
-
 **Why 50ms typing delay?**
 Creates readable output stream, demonstrates async patterns, simulates human reading speed.
-
-## Author
-
-Bonnie Simon (bonnie.developer@gmail.com)
-
----
 
 *Built with Bun.js • Zero dependencies • ~3.5 KB of code*
